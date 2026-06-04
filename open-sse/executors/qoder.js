@@ -125,9 +125,9 @@ function truncate(s, n) {
  */
 async function buildQoderRequestBody({ model, body, credentials, log, proxyOptions, signal }) {
   const qoderKey = String(model || "").replace(/^qoder\//, "");
-  if (!QODER_MODEL_MAP[qoderKey]) {
-    throw new Error(`Unsupported qoder model: "${qoderKey}" (received "${model}")`);
-  }
+  // Model config is resolved dynamically from the upstream /api/v2/model/list
+  // endpoint, which may return newer models (e.g., qmodel_latest) not yet
+  // listed in the static QODER_MODEL_MAP.
 
   let modelConfig = await getQoderModelConfig(credentials, qoderKey, { log, proxyOptions, signal });
   if (!modelConfig) {
@@ -447,4 +447,5 @@ export default QoderExecutor;
 export const __test__ = {
   normalizeMessages,
   wrapQoderSSE,
+  buildQoderRequestBody,
 };
