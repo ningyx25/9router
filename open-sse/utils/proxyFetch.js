@@ -5,6 +5,15 @@ import { dbg } from "./debugLog.js";
 const originalFetch = globalThis.fetch;
 const proxyDispatchers = new Map();
 
+let _cnInsecureAgent = null;
+async function getCnInsecureAgent() {
+  if (!_cnInsecureAgent) {
+    const { Agent } = await import("undici");
+    _cnInsecureAgent = new Agent({ connect: { rejectUnauthorized: false } });
+  }
+  return _cnInsecureAgent;
+}
+
 // ─── TLS fingerprinting via got-scraping (browser-like JA3) ───────────────
 // Disabled: not in use. Kept commented for future re-enable.
 // Restore the original block to re-enable per-host JA3 spoofing.
@@ -293,6 +302,12 @@ async function createBypassRequest(parsedUrl, realIP, options) {
 
 export async function proxyAwareFetch(url, options = {}, proxyOptions = null) {
   const targetUrl = typeof url === "string" ? url : url.toString();
+
+  // CN insecure mode: skip TLS verification for hosts with cert issues
+  if (proxyOptions?._cnInsecure && !options.dispatcher) {
+    const agent = await getCnInsecureAgent();
+    options = { ...options, dispatcher: agent };
+  }
 
   // Vercel relay: forward request via relay headers
   const vercelRelayUrl = normalizeString(proxyOptions?.vercelRelayUrl);

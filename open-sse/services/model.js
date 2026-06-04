@@ -16,6 +16,8 @@ const ALIAS_TO_PROVIDER_ID = {
   ocg: "opencode-go",
   qd: "qoder",
   qoder: "qoder",
+  qdc: "qoder-cn",
+  "qoder-cn": "qoder-cn",
   // TTS providers
   el: "elevenlabs",
   // API Key providers

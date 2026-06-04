@@ -78,7 +78,8 @@ export async function getUsageForProvider(connection, proxyOptions = null) {
     case "kiro":
       return await getKiroUsage(accessToken, providerSpecificData, proxyOptions);
     case "qoder":
-      return await getQoderUsage(accessToken, proxyOptions);
+    case "qoder-cn":
+      return await getQoderUsage(accessToken, proxyOptions, provider);
     case "qwen":
       return await getQwenUsage(accessToken, providerSpecificData);
     case "iflow":
@@ -1152,13 +1153,19 @@ async function getMiniMaxUsage(apiKey, provider, proxyOptions = null) {
   return { message: lastErrorMessage ? `MiniMax connected. Unable to fetch usage: ${lastErrorMessage}` : "MiniMax connected. Unable to fetch usage." };
 }
 
-async function getQoderUsage(accessToken, proxyOptions = null) {
+async function getQoderUsage(accessToken, proxyOptions = null, provider = "qoder") {
   if (!accessToken) {
     return { message: "Qoder usage unavailable: no access token" };
   }
+  const quotaUrl = provider === "qoder-cn"
+    ? "https://openapi.qoder.com.cn/api/v2/quota/usage"
+    : "https://openapi.qoder.sh/api/v2/quota/usage";
+  const fetchProxyOptions = provider === "qoder-cn"
+    ? { ...(proxyOptions || {}), _cnInsecure: true }
+    : proxyOptions;
   try {
     const response = await proxyAwareFetch(
-      "https://openapi.qoder.sh/api/v2/quota/usage",
+      quotaUrl,
       {
         method: "GET",
         headers: {
@@ -1166,7 +1173,7 @@ async function getQoderUsage(accessToken, proxyOptions = null) {
           Accept: "application/json",
         },
       },
-      proxyOptions,
+      fetchProxyOptions,
     );
     if (!response.ok) {
       return { message: `Qoder connected. Usage fetch returned ${response.status}.` };

@@ -102,6 +102,11 @@ export const PROVIDERS = {
     format: "openai",
     headers: {},
   },
+  "qoder-cn": {
+    baseUrl: "https://gateway.qoder.com.cn/algo/api/v2/service/pro/sse/agent_chat_generation",
+    format: "openai",
+    headers: {},
+  },
   antigravity: {
     baseUrls: [
       "https://daily-cloudcode-pa.googleapis.com",

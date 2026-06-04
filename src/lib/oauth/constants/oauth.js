@@ -79,6 +79,19 @@ export const QODER_CONFIG = {
   loginUrl: "https://qoder.com/device/selectAccounts",
 };
 
+// Qoder CN (China) OAuth Configuration — same device-token flow as international
+// but targeting qoder.com.cn / openapi.qoder.com.cn domestic endpoints.
+export const QODER_CN_CONFIG = {
+  openApiBaseUrl: "https://openapi.qoder.com.cn",
+  centerBaseUrl: "https://center.qoder.com.cn",
+  chatBaseUrl: "https://api3.qoder.com.cn",
+  deviceTokenUrl: "https://openapi.qoder.com.cn/api/v1/deviceToken/poll",
+  refreshUrl: "https://center.qoder.com.cn/algo/api/v3/user/refresh_token",
+  userInfoUrl: "https://openapi.qoder.com.cn/api/v1/userinfo",
+  quotaUsageUrl: "https://openapi.qoder.com.cn/api/v2/quota/usage",
+  loginUrl: "https://qoder.com.cn/device/selectAccounts",
+};
+
 // iFlow OAuth Configuration (Authorization Code)
 export const IFLOW_CONFIG = {
   clientId: "10009311001",
@@ -267,6 +280,7 @@ export const PROVIDERS = {
   GEMINI: "gemini-cli",
   QWEN: "qwen",
   QODER: "qoder",
+  QODER_CN: "qoder-cn",
   IFLOW: "iflow",
   ANTIGRAVITY: "antigravity",
   OPENAI: "openai",

@@ -10,6 +10,7 @@ export const FREE_PROVIDERS = {
   // gitlab: { id: "gitlab", alias: "gl", name: "GitLab Duo", icon: "code", color: "#FC6D26" },
   // codebuddy: { id: "codebuddy", alias: "cb", name: "CodeBuddy", icon: "smart_toy", color: "#006EFF" },
   qoder: { id: "qoder", alias: "qd", name: "Qoder", icon: "water_drop", color: "#EC4899", deprecated: true, deprecationNotice: RISK_NOTICE, website: "https://qoder.com", notice: { signupUrl: "https://qoder.com" } },
+  "qoder-cn": { id: "qoder-cn", alias: "qdc", name: "Qoder (China)", icon: "water_drop", color: "#DC2626", deprecated: true, deprecationNotice: RISK_NOTICE, website: "https://qoder.com.cn", notice: { signupUrl: "https://qoder.com.cn" } },
   // iflow: { id: "iflow", alias: "if", name: "iFlow AI", icon: "water_drop", color: "#6366F1", website: "https://iflow.cn", notice: { signupUrl: "https://iflow.cn" } },
   opencode: { id: "opencode", alias: "oc", name: "OpenCode Free", icon: "terminal", color: "#E87040", textIcon: "OC", noAuth: true, passthroughModels: true, modelsFetcher: { url: "https://opencode.ai/zen/v1/models", type: "opencode-free" } },
 };
@@ -268,6 +269,7 @@ export const USAGE_SUPPORTED_PROVIDERS = [
   "antigravity",
   "kiro",
   "qoder",
+  "qoder-cn",
   "github",
   "codex",
   "kimi-coding",

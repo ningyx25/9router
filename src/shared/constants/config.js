@@ -70,6 +70,7 @@ export const PROVIDER_ENDPOINTS = {
   kimi: "https://api.kimi.com/coding/v1/messages",
   minimax: "https://api.minimax.io/anthropic/v1/messages",
   "minimax-cn": "https://api.minimaxi.com/anthropic/v1/messages",
+  "qoder-cn": "https://gateway.qoder.com.cn/algo/api/v2/service/pro/sse/agent_chat_generation",
   alicode: "https://coding.dashscope.aliyuncs.com/v1/chat/completions",
   "alicode-intl": "https://coding-intl.dashscope.aliyuncs.com/v1/chat/completions",
   "volcengine-ark": "https://ark.cn-beijing.volces.com/api/coding/v3/chat/completions",
