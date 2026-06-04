@@ -460,4 +460,5 @@ export default QoderExecutor;
 export const __test__ = {
   normalizeMessages,
   wrapQoderSSE,
+  buildQoderRequestBody,
 };
