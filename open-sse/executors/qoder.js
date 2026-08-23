@@ -40,7 +40,7 @@ import { getQoderModelConfig, resolveQoderModels } from "../services/qoderModels
  * Hoist role:"system" messages out of the messages array (Qoder rejects
  * system in messages) and flatten any multipart content arrays.
  */
-function normalizeMessages(messages) {
+export function normalizeMessages(messages) {
   if (!Array.isArray(messages) || messages.length === 0) {
     return { messages: [], systemText: "" };
   }
@@ -125,16 +125,16 @@ function truncate(s, n) {
 /**
  * Map the OpenAI-style request body into the exact shape Qoder expects.
  */
-async function buildQoderRequestBody({ model, body, credentials, log, proxyOptions, signal }) {
-  const qoderKey = String(model || "").replace(/^qoder\//, "");
-  
-  // Fetch model config from dynamic API instead of relying on static QODER_MODEL_MAP.
-  // This allows support for new Qoder models (e.g., qmodel_latest) without code changes.
-  let modelConfig = await getQoderModelConfig(credentials, qoderKey, { log, proxyOptions, signal });
+async function buildQoderRequestBody({ model, body, credentials, log, proxyOptions, signal, modelMap, modelResolver }) {
+  const qoderKey = String(model || "").replace(/^qoder(-cn)?\//, "");
+  // Model config is resolved dynamically from the upstream /api/v2/model/list
+  // endpoint, which may return newer models (e.g., qmodel_latest) not yet
+  // listed in the static QODER_MODEL_MAP.
+
+  const resolver = modelResolver || { getModelConfig: getQoderModelConfig, resolveModels: resolveQoderModels };
+  let modelConfig = await resolver.getModelConfig(credentials, qoderKey, { log, proxyOptions, signal });
   if (!modelConfig) {
-    // Try a forced refresh once before giving up — the cache may simply
-    // not be populated yet on first ever call for this credential.
-    const refreshed = await resolveQoderModels(credentials, { forceRefresh: true, log, proxyOptions, signal });
+    const refreshed = await resolver.resolveModels(credentials, { forceRefresh: true, log, proxyOptions, signal });
     const retried = refreshed?.rawConfigs.get(qoderKey);
     if (!retried) {
       throw new Error(
@@ -223,7 +223,7 @@ async function buildQoderRequestBody({ model, body, credentials, log, proxyOptio
  * and re-emit as `data: <inner>\n\n`. Errors become `data: [DONE]\n\n` plus
  * a synthetic OpenAI error chunk.
  */
-function wrapQoderSSE(response, model) {
+export function wrapQoderSSE(response, model) {
   if (!response.ok || !response.body) return response;
 
   const decoder = new TextDecoder();
@@ -321,13 +321,22 @@ function wrapQoderSSE(response, model) {
   });
 }
 
+export { buildQoderRequestBody };
+
 export class QoderExecutor extends BaseExecutor {
-  constructor() {
-    super("qoder", PROVIDERS.qoder);
+  constructor(providerId, providerConfig, options = {}) {
+    super(providerId || "qoder", providerConfig || PROVIDERS.qoder);
+    this._chatUrlEncoded = options.chatUrlEncoded || QODER_CHAT_URL_ENCODED;
+    this._modelMap = options.modelMap || QODER_MODEL_MAP;
+    this._rsaPublicKey = options.rsaPublicKey || undefined; // undefined = use default
+    this._modelResolver = options.modelResolver || {
+      getModelConfig: getQoderModelConfig,
+      resolveModels: resolveQoderModels,
+    };
   }
 
   buildUrl() {
-    return QODER_CHAT_URL_ENCODED;
+    return this._chatUrlEncoded;
   }
 
   // Override execute entirely — Qoder needs:
@@ -361,7 +370,11 @@ export class QoderExecutor extends BaseExecutor {
     let qoderKey;
     let payload;
     try {
-      ({ qoderKey, payload } = await buildQoderRequestBody({ model, body, credentials, log, proxyOptions, signal }));
+      ({ qoderKey, payload } = await buildQoderRequestBody({
+        model, body, credentials, log, proxyOptions, signal,
+        modelMap: this._modelMap,
+        modelResolver: this._modelResolver,
+      }));
     } catch (err) {
       const fakeResp = new Response(
         JSON.stringify({ error: { message: err.message } }),
@@ -386,6 +399,7 @@ export class QoderExecutor extends BaseExecutor {
           email: credentials.email || "",
           machineId: psd.machineId || "",
         },
+        this._rsaPublicKey,
       );
     } catch (err) {
       // cosy.js throws synchronously on missing userId/authToken — surface

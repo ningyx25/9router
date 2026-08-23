@@ -54,19 +54,19 @@ function aesEncryptCbcBase64(plaintext, keyStr) {
   return encrypted.toString("base64");
 }
 
-function rsaEncryptBase64(data) {
+function rsaEncryptBase64(data, rsaPublicKey) {
   const encrypted = crypto.publicEncrypt(
-    { key: QODER_RSA_PUBLIC_KEY, padding: crypto.constants.RSA_PKCS1_PADDING },
+    { key: rsaPublicKey || QODER_RSA_PUBLIC_KEY, padding: crypto.constants.RSA_PKCS1_PADDING },
     Buffer.from(data, "utf8"),
   );
   return encrypted.toString("base64");
 }
 
-function encryptUserInfo(userInfo) {
+function encryptUserInfo(userInfo, rsaPublicKey) {
   const aesKey = generateAesKey();
   const plaintext = JSON.stringify(userInfo);
   const infoB64 = aesEncryptCbcBase64(plaintext, aesKey);
-  const cosyKeyB64 = rsaEncryptBase64(aesKey);
+  const cosyKeyB64 = rsaEncryptBase64(aesKey, rsaPublicKey);
   return { cosyKey: cosyKeyB64, info: infoB64 };
 }
 
@@ -111,9 +111,10 @@ export function generateMachineId() {
  * @param {string} [creds.name]            Display name (optional).
  * @param {string} [creds.email]           Email (optional, can be empty).
  * @param {string} [creds.machineId]       Persisted machine UUID.
+ * @param {string} [rsaPublicKey]           PEM public key override (e.g. Qoder CN).
  * @returns {Record<string, string>} Header map ready to merge onto fetch().
  */
-export function buildCosyHeaders(body, requestUrl, creds) {
+export function buildCosyHeaders(body, requestUrl, creds, rsaPublicKey) {
   if (!creds?.userId) throw new Error("cosy: user id is empty");
   if (!creds?.authToken) throw new Error("cosy: auth token is empty");
 
@@ -129,7 +130,7 @@ export function buildCosyHeaders(body, requestUrl, creds) {
     name: creds.name || "",
     aid: "",
     email: creds.email || "",
-  });
+  }, rsaPublicKey);
 
   const timestamp = String(Math.floor(Date.now() / 1000));
   const requestId = uuidv4();

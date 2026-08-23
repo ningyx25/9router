@@ -206,13 +206,16 @@ export async function getVercelAiGatewayUsage(apiKey, proxyOptions = null) {
   }
 }
 
-export async function getQoderUsage(accessToken, proxyOptions = null) {
+export async function getQoderUsage(accessToken, proxyOptions = null, provider = "qoder") {
   if (!accessToken) {
     return { message: "Qoder usage unavailable: no access token" };
   }
+  const fetchProxyOptions = provider === "qoder-cn"
+    ? { ...(proxyOptions || {}), _cnInsecure: true }
+    : proxyOptions;
   try {
     const response = await proxyAwareFetch(
-      U("qoder").url,
+      U(provider).url,
       {
         method: "GET",
         headers: {
@@ -220,7 +223,7 @@ export async function getQoderUsage(accessToken, proxyOptions = null) {
           Accept: "application/json",
         },
       },
-      proxyOptions,
+      fetchProxyOptions,
     );
     if (!response.ok) {
       return { message: `Qoder connected. Usage fetch returned ${response.status}.` };
