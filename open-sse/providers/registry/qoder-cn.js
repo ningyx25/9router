@@ -24,21 +24,21 @@ export default {
       url: "https://openapi.qoder.com.cn/api/v2/quota/usage",
     },
   },
-  // Same model keys as international Qoder; the live catalog is fetched from
-  // gateway.qoder.com.cn /algo/api/v2/model/list (services/qoderCnModels.js).
+  // Snapshot of the live catalog from gateway.qoder.com.cn /algo/api/v2/model/list
+  // (fetched 2026-08-23). The live catalog remains authoritative at runtime —
+  // services/qoderCnModels.js resolves configs dynamically per request.
   models: [
     { id: "auto", name: "Qoder Auto (CN)" },
-    { id: "ultimate", name: "Qoder Ultimate (CN)" },
-    { id: "performance", name: "Qoder Performance (CN)" },
-    { id: "efficient", name: "Qoder Efficient (CN)" },
-    { id: "lite", name: "Qoder Lite (CN)" },
-    { id: "qmodel", name: "Qwen 3.6 Plus (Qoder CN)" },
-    { id: "qmodel_latest", name: "Qwen Latest (Qoder CN)" },
-    { id: "dmodel", name: "DeepSeek V4 Pro (Qoder CN)" },
-    { id: "dfmodel", name: "DeepSeek V4 Flash (Qoder CN)" },
-    { id: "gm51model", name: "GLM 5.1 (Qoder CN)" },
-    { id: "kmodel", name: "Kimi K2.6 (Qoder CN)" },
-    { id: "mmodel", name: "MiniMax M2.7 (Qoder CN)" },
+    { id: "qmodel_38max", name: "Qwen 3.8 Max (CN)" },
+    { id: "qmodel_latest", name: "Qwen 3.7 Max (CN)" },
+    { id: "qmodel", name: "Qwen 3.7 Plus (CN)" },
+    { id: "q37fmodel", name: "Qwen 3.7 Flash (CN)" },
+    { id: "dmodel", name: "DeepSeek V4 Pro (CN)" },
+    { id: "dfmodel", name: "DeepSeek V4 Flash (CN)" },
+    { id: "gmodel", name: "GLM 5.3 (CN)" },
+    { id: "gm51model", name: "GLM 5.2 (CN)" },
+    { id: "kmodel", name: "Kimi K2.7 Code (CN)" },
+    { id: "mmodel", name: "MiniMax M2.7 (CN)" },
   ],
   oauth: {
     openApiBaseUrl: "https://openapi.qoder.com.cn",
